@@ -1,0 +1,64 @@
+dataset,dimension,check,value
+crashes,size,rows,649850
+crashes,accuracy,crash_date that is not a real date,0
+crashes,accuracy,crash_date outside range,0
+crashes,accuracy,posted_speed_limit that is not real,2385
+crashes,accuracy,injuries_total below zero,0
+crashes,accuracy,labels used in weather_condition,"BLOWING SAND, SOIL, DIRT | BLOWING SNOW | CLEAR | CLOUDY/OVERCAST | FOG/SMOKE/HAZE | FREEZING RAIN/DRIZZLE | OTHER | RAIN | SEVERE CROSS WIND GATE | SLEET/HAIL | SNOW | UNKNOWN"
+crashes,accuracy,labels used in roadway_surface_cond,"DRY | ICE | OTHER | SAND, MUD, DIRT | SNOW OR SLUSH | UNKNOWN | WET"
+crashes,accuracy,labels used in lighting_condition,"DARKNESS | DARKNESS, LIGHTED ROAD | DAWN | DAYLIGHT | DUSK | UNKNOWN"
+crashes,accuracy,labels used in most_severe_injury,"FATAL | INCAPACITATING INJURY | NO INDICATION OF INJURY | NONINCAPACITATING INJURY | REPORTED, NOT EVIDENT"
+crashes,completeness,crash_record_id part filled in,1.0
+crashes,completeness,crash_date part filled in,1.0
+crashes,completeness,weather_condition part filled in,1.0
+crashes,completeness,roadway_surface_cond part filled in,1.0
+crashes,completeness,lighting_condition part filled in,1.0
+crashes,completeness,most_severe_injury part filled in,0.9976
+crashes,completeness,injuries_total part filled in,0.9976
+crashes,completeness,injuries_fatal part filled in,0.9976
+crashes,completeness,posted_speed_limit part filled in,1.0
+crashes,completeness,weather_condition part UNKNOWN,0.0629
+crashes,completeness,roadway_surface_cond part UNKNOWN,0.0985
+crashes,completeness,lighting_condition part UNKNOWN,0.0517
+crashes,completeness,days with no crashes,0
+crashes,timeliness,downloaded at,2026-11-18 23:27:11
+crashes,timeliness,most recent crash,2024-12-31 23:47:00
+crashes,consistency,repeated crash_record_id,0
+crashes,consistency,more deaths than total injuries,0
+crashes,consistency,FATAL label not matching injuries_fatal,0
+weather,size,rows,2192
+weather,accuracy,DATE that is not real,0
+weather,accuracy,PRCP <0 or >10 inches,0
+weather,accuracy,SNOW <0 or >30 inches,0
+weather,accuracy,TMAX <-30 or >110 F,0
+weather,accuracy,TMIN <-30 or >110 F,0
+weather,accuracy,lowest and highest TMAX,-10 to 100
+weather,accuracy,lowest and highest TMIN,-23 to 81
+weather,completeness,STATION part filled in,1.0
+weather,completeness,DATE part filled in,1.0
+weather,completeness,AWND part filled in,1.0
+weather,completeness,PRCP part filled in,1.0
+weather,completeness,SNOW part filled in,1.0
+weather,completeness,TMAX part filled in,1.0
+weather,completeness,TMIN part filled in,1.0
+weather,completeness,days missing from the file,0
+weather,timeliness,downloaded at,2026-11-19 00:59:55
+weather,timeliness,first and last date,2019-01-01 to 2024-12-31
+weather,consistency,repeated DATE,0
+weather,consistency,low temp above high temp,0
+weather,consistency,rows from some other station,0
+ridership,size,rows,2192
+ridership,accuracy,service_date that is not a real date,0
+ridership,accuracy,"day_type that is not W, A or U",0
+ridership,accuracy,ride counts that are zero or below,0
+ridership,accuracy,weekdays marked U (holidays),36
+ridership,completeness,service_date part filled in,1.0
+ridership,completeness,day_type part filled in,1.0
+ridership,completeness,bus part filled in,1.0
+ridership,completeness,rail_boardings part filled in,1.0
+ridership,completeness,total_rides part filled in,1.0
+ridership,completeness,days missing from the file,0
+ridership,timeliness,downloaded at,2026-11-19 01:00:09
+ridership,timeliness,first and last date,2019-01-01 to 2024-12-31
+ridership,consistency,repeated service_date,0
+ridership,consistency,bus + rail does not equal total,0
