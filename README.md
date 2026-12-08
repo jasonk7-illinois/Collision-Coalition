@@ -34,11 +34,111 @@ What we found:
 
 ## Data quality
 
-<!-- (Joseph) 500–1,000 words: accuracy, completeness, timeliness, consistency, before and after integration. -->
+We evaluated the crash, O'Hare weather, and CTA ridership datasets before and after integration. All three datasets cover the period from January 1, 2019, to December 31, 2024. We evaluated each dataset based on four dimensions: accuracy, completeness, timeliness, and consistency.
+
+For accuracy, we checked whether dates, numerical values, and category labels were valid. For completeness, we checked for missing values and missing study dates. Timeliness was evaluated based on the date range and acquisition timestamps of the files. For consistency, we checked for repeated records and whether related fields agreed with each other. The full results before cleaning are in [quality_pre_integration.md](docs/quality_pre_integration.md) and [quality_pre_integration.csv](docs/quality_pre_integration.csv).
+
+### 1. Traffic crashes
+
+The raw crash dataset contains 649,850 reported crashes. All crash timestamps parsed successfully and none fell outside the 2019–2024 range. The assessment flagged 2,385 posted speed limits that did not follow our accepted range of 5 to 70 mph in multiples of 5. Of these, 1,971 contain a speed limit of zero and the remaining 414 contain other values that fail the rule.
+
+The main completeness issues are in the condition and injury-related fields. Although the condition fields are populated in every raw record, some of the values are listed as UNKNOWN.
+
+Number of records labeled UNKNOWN:
+- weather_condition = 40,886 (6.29%)
+- roadway_surface_cond = 64,001 (9.85%)
+- lighting_condition = 33,589 (5.17%)
+
+Missing records in each injury-related field:
+- most_severe_injury = 1,555
+- injuries_total = 1,551
+- injuries_fatal = 1,551
+
+The approximate populated share of each injury-related field is 99.76%. The missing values matter because our analysis looks at the relationship between weather conditions and injury crashes. An unknown condition is not an actual weather observation, and missing injury information does not mean that nobody was injured.
+
+The crash data covers all expected study dates. There are no repeated crash IDs, negative recorded total injury counts, or records where fatal injuries exceed total injuries.
+
+### 2. O'Hare weather
+
+The weather dataset contains 2,192 records, with each station day being a unit of observation. All dates parsed successfully and all seven fields are populated. Precipitation, snowfall, and temperatures fell within the project's accepted ranges.
+
+Daily maximum temperatures range from -10°F to 100°F, while daily minimum temperatures range from -23°F to 81°F. There are no repeated dates or days where the minimum temperature exceeds the maximum temperature. The file covers the entire study period. One limitation is that the observations come from O'Hare, which may not reflect the weather conditions at every crash location in Chicago.
+
+### 3. CTA ridership
+
+The ridership dataset also contains 2,192 records. All five fields are populated and no study dates are missing. All day-type codes are valid, and no bus, rail, or total ridership count is zero or negative.
+
+The assessment flagged 36 Monday–Friday dates coded U. Since U represents Sunday or holiday service, these dates are not automatically errors. There are no repeated service dates or cases where bus and rail boardings do not equal total rides. The date range also matches the crash and weather datasets.
+
+### 4. Post-integration assessment
+
+We evaluated the four dimensions again after joining the cleaned datasets by date. The full results are in [quality_post_integration.md](docs/quality_post_integration.md) and [quality_post_integration.csv](docs/quality_post_integration.csv).
+
+Results from the [integrated dataset](data/clean/daily_integrated.csv):
+- Dates matched across all three datasets = 2,192 (100%)
+- Unmatched dates = 0
+- Repeated dates = 0
+- Total crashes after daily aggregation = 649,850
+- Populated share of all 20 columns = 100%
+
+All three sources are represented from January 1, 2019, to December 31, 2024. No inconsistencies were found in the daily injury counts, ridership totals, or minimum and maximum temperatures. The total number of crashes also matches the original raw count and the documented cleaned count, although the separate cleaned crash file was not independently counted for this assessment.
+
+For semantic accuracy, we compared officer-reported weather conditions with NOAA weather observations. The average daily share of known weather reports indicating rain or snow is 2.38% on dry days and 37.81% on wet days. The correlation between NOAA precipitation and the share of reports indicating rain or snow is 0.549. This shows that reports are more likely to indicate precipitation when NOAA records it, but does not confirm the accuracy of every individual report.
+
+Although there are no missing values in the integrated file, the original crash reports still have missing information. Of the 649,850 crashes, 648,299 have known injury information and 608,964 have known weather information. These differences should be accounted for when calculating shares of crashes. Daily aggregation also removes location and time-of-day detail, so the data is more suitable for studying daily patterns than individual crashes.
 
 ## Data cleaning
 
-<!-- (Joseph) up to 1,000 words: each cleaning step next to the quality finding it fixes. -->
+We used three Python scripts to clean the datasets based on the issues identified in the pre-integration assessment. Each script reads the raw data and saves a separate cleaned CSV. The original files are not modified. Most of the issues were in the crash dataset, while the weather and ridership datasets mainly needed their dates, column names, and values standardized before integration.
+
+### 1. Traffic crashes
+
+The [clean_crashes.py](scripts/clean_crashes.py) script combines the six yearly crash files and performs the following cleaning steps:
+
+**Repeated crash IDs:** The raw assessment found no repeated crash IDs. The script still removes duplicates based on the crash ID so that the same crash is not counted more than once during aggregation. Based on the raw assessment, no records should be removed by this step.
+
+**Crash dates:** All raw crash timestamps parsed successfully. The script parses the timestamps again and removes records with invalid dates if any are found. It preserves the original time information and creates a separate date field in YYYY-MM-DD format. This allows multiple crashes on the same date to be aggregated and joined with the daily weather and ridership records.
+
+**UNKNOWN category labels:** The raw assessment found UNKNOWN values in the weather, roadway surface, and lighting fields. The script removes surrounding whitespace, converts category labels to uppercase, and replaces UNKNOWN labels with missing values in the condition and injury severity fields.
+
+Number of UNKNOWN values identified before cleaning:
+- Weather conditions = 40,886
+- Roadway surface conditions = 64,001
+- Lighting conditions = 33,589
+
+These counts should not be added together because a single crash can have missing information in multiple fields. Converting these labels to missing values makes the lack of information clear. It does not recover the actual conditions or remove the entire crash record.
+
+**Posted speed limits:** The assessment flagged 2,385 values that do not meet our accepted range of 5 to 70 mph in multiples of 5. The script uses the same rule and replaces these values with missing values. We do not assign an estimated speed limit because there is not enough information to determine the correct value.
+
+**Injury counts:** There are 1,551 missing values in both the injuries_total and injuries_fatal fields. The script converts these counts to integers that allow missing values. This prevents a missing injury count from being interpreted as an actual zero. The cleaned data is sorted by timestamp and crash ID and saved to `data/clean/crashes_clean.csv`.
+
+### 2. O'Hare weather
+
+The [clean_weather.py](scripts/clean_weather.py) script mainly standardizes the format of the weather data. There were no invalid dates, repeated dates, missing study dates, or temperature inconsistencies identified before cleaning.
+
+The script removes whitespace from the headers and values and treats empty strings as missing. The dates are then standardized and any repeated dates are removed as a precaution. The numerical measurements are converted to numeric values and the column names are changed to specify their units:
+- prcp_in and snow_in = inches
+- tmax_f and tmin_f = degrees Fahrenheit
+- awnd_mph = miles per hour
+
+The script also checks whether the minimum temperature exceeds the maximum temperature. If this occurs, both temperature readings are set to missing rather than assuming which reading is correct. No such cases were identified in the raw assessment. The output is [weather_clean.csv](data/clean/weather_clean.csv), which retains the full daily coverage of the study period.
+
+### 3. CTA ridership
+
+The [clean_ridership.py](scripts/clean_ridership.py) script standardizes service dates and removes repeated dates. The raw assessment found no invalid or repeated dates, but the check ensures that each service date can be used as a unique key for integration.
+
+The day-type codes are converted to more descriptive labels:
+- W = WEEKDAY
+- A = SATURDAY
+- U = SUNDAY_HOLIDAY
+
+The 36 weekday dates coded U are not automatically changed to WEEKDAY because they may represent holidays. The original classification is preserved.
+
+The script also converts bus, rail, and total ride counts to integers that allow missing values. It checks that bus and rail boardings equal total rides and recalculates the total if the two do not agree. The raw assessment found zero mismatches, so no total corrections are expected. The cleaned results are saved to [ridership_clean.csv](data/clean/ridership_clean.csv).
+
+### Results of cleaning
+
+The integrated dataset contains all 2,192 study dates and 649,850 crashes, with no repeated dates or violations of the measured consistency rules. This indicates that cleaning and integration preserved the expected daily coverage. The counts of individual cleaning operations above are based on the pre-integration findings and the script rules; the exact number of changes made by each operation should be confirmed against the cleaning logs. The remaining missing crash information is still a limitation of the analysis.
 
 ## Findings
 
