@@ -14,3 +14,6 @@ data/clean/crashes_clean.csv
 
 # printouts from the workflow
 logs/
+
+# duplicate copies that macOS/iCloud makes, like "file 2.csv"
+* 2.*

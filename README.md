@@ -30,6 +30,8 @@ What we found:
 
 ## Data profile
 
+ER diagram: [docs/er_diagram.pdf](docs/er_diagram.pdf)
+
 <!-- (Saif + Jason) up to 2,000 words: each dataset's structure, content, file locations, ethical/legal constraints, how it relates to the questions; storage model and ER diagram. -->
 
 ## Data quality
