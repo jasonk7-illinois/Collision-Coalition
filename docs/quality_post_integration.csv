@@ -1,0 +1,44 @@
+dimension,check,value
+size,"rows (should be one per day, 2192)",2192
+completeness,days found in crashes,2192
+completeness,days found in weather,2192
+completeness,days found in ridership,2192
+completeness,days found in all,2192
+completeness,share of days found in all,1.0
+completeness,dates missing from at least one source,
+completeness,date part filled in,1.0
+completeness,day_type part filled in,1.0
+completeness,crash_count part filled in,1.0
+completeness,crashes_with_injury_info part filled in,1.0
+completeness,injury_crash_count part filled in,1.0
+completeness,injuries_total part filled in,1.0
+completeness,injuries_fatal part filled in,1.0
+completeness,crashes_with_weather_info part filled in,1.0
+completeness,crashes_reported_precip part filled in,1.0
+completeness,prcp_in part filled in,1.0
+completeness,snow_in part filled in,1.0
+completeness,tmax_f part filled in,1.0
+completeness,tmin_f part filled in,1.0
+completeness,awnd_mph part filled in,1.0
+completeness,bus_rides part filled in,1.0
+completeness,rail_rides part filled in,1.0
+completeness,total_rides part filled in,1.0
+completeness,has_crashes part filled in,1.0
+completeness,has_weather part filled in,1.0
+completeness,has_ridership part filled in,1.0
+consistency,repeats,0
+consistency,crashes added up,649850
+consistency,rows in crashes_clean.csv,649850
+consistency,days where total does not equal bus + rail,0
+consistency,days with more injury crashes than crashes,0
+consistency,days with more deaths than injuries,0
+consistency,days where low temp is greater than the high,0
+timeliness,crashes first and last date,2019-01-01 to 2024-12-31
+timeliness,weather first and last date,2019-01-01 to 2024-12-31
+timeliness,ridership first and last date,2019-01-01 to 2024-12-31
+timeliness,joined table first and last date,2019-01-01 to 2024-12-31
+accuracy,noaa dry days,1410
+accuracy,noaa wet days (>= 0.1 inch),541
+accuracy,avg share of reports saying rain/snow on dry days,0.0238
+accuracy,avg share of reports saying rain/snow on wet days,0.3781
+accuracy,correlation between noaa rain and share of reports saying rain/snow,0.549
