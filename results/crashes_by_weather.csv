@@ -1,0 +1,5 @@
+weather_group,days,mean_crashes,median_crashes,mean_injury_share
+"Dry, above freezing",1189,299.326,303.0,0.158
+"Dry, freezing",462,272.677,272.0,0.14
+Rain,383,312.752,314.0,0.155
+Snow,158,305.0,303.0,0.124
