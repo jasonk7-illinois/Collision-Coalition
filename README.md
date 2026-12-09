@@ -277,6 +277,12 @@ We also encountered technical challenges when automating the workflow. Because S
 
 Coordinating the work between four group members was another challenge. Delays in one part would delay another, stacking on top of each other and further delaying the next part. We also struggled with balancing the project with other classes, which caused us to fall behind on our initial timeline. Finally, working in a shared GitHub repository required us to regularly pull changes in order to avoid overwriting each other's README sections, as well as familiarize ourselves with Git operations and access token authentication.
 
+Maintaining our repository proved to be a little bit more difficult than anticipated. As our pipeline produces the same files that team-members add, files such as the post-integration quality CSV were generated locally. Git would not pull updates from the remote repository unless these extra files were removed. We amended our process to pull updates first and then execute our pipeline. Team-members were instructed to commit only those files that they had responsibility for. Also, duplicate files (such as ‘daily_integrated 2.csv’) were produced automatically through the Mac desktop’s iCloud feature. These were excluded from our repository using [.gitignore](.gitignore).
+
+We also encountered issues with our file-names. Our ER diagram was originally uploaded with both colons and the word ‘Untitled’ within its title. As Windows does not recognize colons in file-names, those attempting to clone our repository on Windows would receive an error. In addition, the file-name did not convey any information regarding the file. We therefore changed the file-name to [er_diagram.pdf](docs/er_diagram.pdf) and updated relevant links accordingly.
+
+Due to the sequential nature of our processes, our data analysis and reporting was completed around the time that our README was due. So there was reduced opportunity for us to carry out a review. In order to ensure that our report accurately reflected our results, we verified that all numerical data was correct by cross-referencing it with our result-files prior to our final launch.
+
 ## Reproducing
 
 This section walks you through how to go from downloading the code to the graphs in the results folder. Paths in the code are relative to the root folder, so there is no need to edit anything.
