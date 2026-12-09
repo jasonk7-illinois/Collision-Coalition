@@ -264,6 +264,10 @@ We could also integrate the datasets at a more granular level. Currently, aggreg
 
 Finally, we could expand the time period we analyze. Incorporating additional years before 2019 could allow us to examine longer-term changes and trends in traffic crashes and CTA ridership, such as changes before and after COVID-19 and how it affected ridership and crashes. 
 
+### Lessons learned
+
+The biggest lesson was that reproducibility has to be built in from the start, not added at the end. Saving the raw files with their SHA-256 hashes meant every run used the same data, even though the City keeps updating the crash table. Running the whole workflow from a fresh clone also caught problems we never saw on our own laptops, like the matplotlib crash on newer macOS. Checking data quality before writing any cleaning code made the cleaning much more focused, since every step fixed a problem we had actually measured. On the teamwork side, we learned to pull before running anything and to settle file names and formats early. Small things like generated files and one badly named PDF caused more merge trouble than the code did.
+
 ## Challenges
 One challenge we faced was acquiring and preserving the original datasets. The City of Chicago regularly updates its crash data, so downloading our data every time we ran our workflow could produce different results. To address this, we stored our raw datasets in the repository and recorded their SHA-256 hashes in [checksums.csv](data/raw/checksums.csv). We also separated the raw crash data by year because of large file sizes and generated the ~138 MB cleaned crash dataset locally, instead of storing it on GitHub. 
 
