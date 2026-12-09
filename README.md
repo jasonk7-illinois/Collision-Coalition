@@ -63,10 +63,51 @@ The final, fully integrated table, daily_integrated, is exported to [daily_integ
 
 By integrating the three datasets at the daily level, we can compare the changes in traffic crashes and injury rates, with daily weather conditions and CTA ridership without duplicating observations. This allows us to address our research questions with a consistent unit of observation across the three datasets, but aggregating the crash data by date also removes the information about each crash, including the specific times they occurred. Because of this, the integrated dataset is better for identifying daily patterns, rather than explaining the cause of individual crashes.
 
+### The three datasets 
 
-<!-- (Saif + Jason) up to 2,000 words: each dataset's structure, content, file locations, ethical/legal constraints, how it relates to the questions; storage model and ER diagram. -->
+We used three public datasets. All three of them have a date on every row which is what links them together. This section goes over what each dataset has in it, where it is in the repo, what we're allowed to do with it, and which research question it helps answer. The terms of use and privacy notes are covered in more detail in [docs/legal_ethical.md](docs/legal_ethical.md). Every column in our cleaned files is described in [docs/data_dictionary.md](docs/data_dictionary.md).
 
-## Data quality
+### Traffic Crashes – Crashes (City of Chicago)
+
+This is the City of Chicago's table of police-reported traffic crashes. Each row refers to one crash and they go all the way back to 2015. It is updated daily and the full table has dozens of columns, but [scripts/acquire_crashes.py](scripts/acquire_crashes.py) asks the portal's API for only the nine we need:
+
+- `crash_record_id`, the City's ID for the report
+- `crash_date`, the date and time of the crash
+- `weather_condition`, `roadway_surface_cond` and `lighting_condition`, which the officer writes down at the scene
+- `most_severe_injury`, `injuries_total` and `injuries_fatal`
+- `posted_speed_limit`
+
+We chose to download one file per year because if we did all six years in one CSV, it would be over GitHub's file limit. The six raw files are [data/raw/crashes_2019.csv](data/raw/crashes_2019.csv) through [data/raw/crashes_2024.csv](data/raw/crashes_2024.csv). They have 649,850 rows combined. The cleaned version, data/clean/crashes_clean.csv, has the same 649,850 rows but also a separate `crash_date` column separate from the timestamp. That file is about 135 MB, so it isn't committed. The workflow rebuilds it.
+
+There are two issues in the raw crash data we looked at. The three condition columns use `UNKNOWN` a lot (5 to 10% of rows), and a few thousand rows have speed limits that can't be real, mostly 0. Joseph's sections cover how we handled both those problems.
+
+The crash table answers a part of all our research questions. Daily crash counts and the share of crashes with an injury are the outcome for Q1 and Q2. The officer's `weather_condition` is what we compare to NOAA in Q3.
+
+### Daily Summaries, Chicago O'Hare (NOAA NCEI)
+
+This is NOAA's Global Historical Climatology Network daily data (GHCN-Daily) for station USW00094846, which is the weather station at O'Hare airport. [scripts/acquire_weather.py](scripts/acquire_weather.py) pulls it from the NCEI Access Data Service in standard units. The raw file is [data/raw/weather_ohare_2019_2024.csv](data/raw/weather_ohare_2019_2024.csv). It has one row per day (2,192 rows) and seven columns: `STATION`, `DATE`, `PRCP` (precipitation, inches), `SNOW` (snowfall, inches), `TMAX` and `TMIN` (°F), and `AWND` (average wind speed, mph). The cleaned file, [data/clean/weather_clean.csv](data/clean/weather_clean.csv), removes the station column and renames the rest of the columns so the units are in the names.
+
+Our weather data comes from a single station, so it may not be consistent across the entire city. O'Hare is on the northwest side and rain can hit downtown or the North Side and miss the airport, or the other way around. We kept it anyway because it's the most complete station in the area and has all the days in our range.
+
+We use the weather data to put each day into groups for Q1 (dry and above freezing, dry and freezing, rain, or snow).
+
+### CTA Ridership – Daily Boarding Totals (Chicago Transit Authority)
+
+The CTA publishes the total trips each day on the City's data portal. [scripts/acquire_ridership.py](scripts/acquire_ridership.py) downloads 2019 to 2024 into [data/raw/cta_ridership_2019_2024.csv](data/raw/cta_ridership_2019_2024.csv). It's 2,192 rows with five columns: `service_date`, `day_type`, `bus`, `rail_boardings` and `total_rides`. `day_type` is a one-letter code in the raw file (`W` for weekday, `A` for Saturday, `U` for Sunday or holiday). The cleaned file, [data/clean/ridership_clean.csv](data/clean/ridership_clean.csv), spells those out and renames the bus and rail columns.
+
+A trip is a time someone got on a bus or entered a station, so a person who transfers counts twice. That's fine for us since we only care whether ridership is high or low on a given day, not the number of separate riders. Ridership went down significantly in 2020 and still hasn't recovered by 2024 (about 1.25 million rides a day in 2019 versus 845,000 in 2024). Because of that, our Q2 analysis looks at 2020 to 2021 separately from the other years.
+
+This dataset is the input for Q2. We also use `day_type` to split weekdays from weekends, since both crashes and ridership follow the weekly cycle.
+
+### Legal and ethical constraints
+
+Both City portal datasets fall under the City of Chicago Data Portal terms of use. We are allowed to use and share the data, but the City gives no guarantee that it's accurate or current, and anything built from it has to carry the City's disclaimer. That disclaimer is in the References section below. NOAA data is a U.S. government work, so it's in the public domain in the U.S., and NCEI only asks to be cited.
+
+We left out the Crashes People and Crashes Vehicles tables because they describe drivers, passengers and vehicles which is considered unethical. The nine crash columns we download have no names or addresses of people. `crash_record_id` is a report number and doesn't point to a person. The weather and ridership files are daily totals. Our code is under the MIT license, but the data in data/raw and data/clean is still covered by each publisher's terms.
+
+We also have to take into consideration that the crash table only has crashes that were reported to police. Small crashes that never got a report aren't in it, so we estimate our counts are lower than the real number. 
+
+## Data quality 
 
 We evaluated the crash, O'Hare weather, and CTA ridership datasets before and after integration. All three datasets cover the period from January 1, 2019, to December 31, 2024. We evaluated each dataset based on four dimensions: accuracy, completeness, timeliness, and consistency.
 
@@ -174,9 +215,43 @@ The script also converts bus, rail, and total ride counts to integers that allow
 
 The integrated dataset contains all 2,192 study dates and 649,850 crashes, with no repeated dates or violations of the measured consistency rules. This indicates that cleaning and integration preserved the expected daily coverage. The counts of individual cleaning operations above are based on the pre-integration findings and the script rules; the exact number of changes made by each operation should be confirmed against the cleaning logs. The remaining missing crash information is still a limitation of the analysis.
 
-## Findings
+## Findings 
 
-<!-- (Saif) ~500 words with numbers and at least one chart, e.g. ![Crashes by weather](results/crashes_by_weather.png) -->
+The numbers below come from [results/crashes_by_weather.csv](results/crashes_by_weather.csv), [results/ridership_vs_crashes.csv](results/ridership_vs_crashes.csv) and [docs/quality_post_integration.csv](docs/quality_post_integration.csv), which [analyze.py](scripts/analyze.py) and [assess_integrated.py](scripts/assess_integrated.py) rebuild on every run. Over the span of 2,192 days, Chicago averaged 296 reported crashes a day, and most days had between 262 and 331.
+
+### Q1: Weather
+
+![Crashes per day by weather](results/crashes_by_weather.png)
+
+| Weather group | Days | Avg crashes per day | % of crashes with an injury |
+|---|---|---|---|
+| Dry, above freezing | 1,189 | 299.3 | 15.8% |
+| Dry, freezing | 462 | 272.7 | 14.0% |
+| Rain | 383 | 312.8 | 15.5% |
+| Snow | 158 | 305.0 | 12.4% |
+
+A day counts as rain or snow if O'Hare recorded at least 0.1 inch of it and snow overrides rain if both happened. Rain days had the most crashes, about 13 more a day on average than dry days. The percent of crashes with an injury barely moved, so rain adds crashes without making them more injury prone.
+
+We got surprised when we looked at snow. Snow days had about the usual number of crashes but the lowest percentage of crashes with an injury at 12.4%. Our guess is that people are more cautious and drive slower in snow, so crashes still happen at speeds that hurt people less. We can't check that, since the data has no speed at impact. Dry, freezing days had the fewest crashes. Those are mostly cold winter days when fewer people are probably out driving.
+
+### Q2: CTA ridership
+
+![CTA ridership vs crashes per day](results/ridership_vs_crashes.png)
+
+| Period | Day type | Avg rides | Avg crashes | Correlation |
+|---|---|---|---|---|
+| 2019, 2022–2024 | Weekday | 1,014,006 | 314.6 | 0.343 |
+| 2019, 2022–2024 | Saturday | 663,772 | 316.2 | 0.366 |
+| 2019, 2022–2024 | Sunday/holiday | 494,015 | 267.1 | 0.427 |
+| 2020–2021 (COVID) | Weekday | 612,544 | 276.7 | 0.427 |
+| 2020–2021 (COVID) | Saturday | 422,814 | 295.2 | 0.421 |
+| 2020–2021 (COVID) | Sunday/holiday | 317,181 | 248.3 | 0.409 |
+
+We expected more public transportation riders to lead to fewer cars and fewer crashes. However, we found the opposite. In every group, days with more CTA rides also had more crashes, with correlations from 0.34 to 0.43. Ridership and driving seem to rise and fall together: a busy day has more people on trains and more people in cars, and a quiet Sunday or lockdown day has fewer of both. Daily totals can't separate those effects, so ridership on its own says little about crash risk.
+
+### Q3: Officer reports vs NOAA
+
+On the 1,410 days with no precipitation at O'Hare, an average of 2.4% of crash reports said it was raining or snowing. On the 541 days with at least 0.1 inch, that rose to 37.8%, and the correlation between NOAA precipitation and the share of reports saying rain or snow was 0.55. The 37.8% isn't as low as it sounds, because rain often doesn't last all day and O'Hare is one point in a large city. We read this as the officers' reports being reasonably accurate. 
 
 ## Future work
 
@@ -232,7 +307,17 @@ Two files are rebuilt by the workflow and are not in the repository: data/clean/
 
 ### Data
 
-<!-- (Saif) dataset citations: City of Chicago crashes, NOAA NCEI daily summaries (USW00094846), CTA daily boarding totals, with access dates. -->
+City of Chicago. (2026). *Traffic Crashes – Crashes* [Data set]. Chicago Data Portal. https://data.cityofchicago.org/Transportation/Traffic-Crashes-Crashes/85ca-t3if (accessed November 18, 2026)
+
+NOAA National Centers for Environmental Information. (2026). *Global Historical Climatology Network – Daily (GHCN-Daily), station USW00094846, Chicago O'Hare International Airport, IL US* [Data set]. NCEI Access Data Service. https://www.ncei.noaa.gov/access/services/data/v1 (accessed November 19, 2026)
+
+Chicago Transit Authority. (2026). *CTA – Ridership – Daily Boarding Totals* [Data set]. Chicago Data Portal. https://data.cityofchicago.org/Transportation/CTA-Ridership-Daily-Boarding-Totals/6iiy-9s97 (accessed November 19, 2026)
+
+The exact API requests and download times for each file are in [data/raw/checksums.csv](data/raw/checksums.csv).
+
+City of Chicago disclaimer, which the Data Portal terms of use require for anything built from its data:
+
+> This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or completeness of any of the data provided at this site. The data provided at this site is subject to change at any time. It is understood that the data provided at this site is being used at one's own risk.
 
 ### Software
 
