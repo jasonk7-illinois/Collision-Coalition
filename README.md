@@ -77,7 +77,7 @@ This is the City of Chicago's table of police-reported traffic crashes. Each row
 - `most_severe_injury`, `injuries_total` and `injuries_fatal`
 - `posted_speed_limit`
 
-We chose to download one file per year because if we did all six years in one CSV, it would be over GitHub's file limit. The six raw files are [data/raw/crashes_2019.csv](data/raw/crashes_2019.csv) through [data/raw/crashes_2024.csv](data/raw/crashes_2024.csv). They have 649,850 rows combined. The cleaned version, data/clean/crashes_clean.csv, has the same 649,850 rows but also a separate `crash_date` column separate from the timestamp. That file is about 135 MB, so it isn't committed. The workflow rebuilds it.
+We chose to download one file per year because if we did all six years in one CSV, it would be over GitHub's file limit. The six raw files are [data/raw/crashes_2019.csv](data/raw/crashes_2019.csv) through [data/raw/crashes_2024.csv](data/raw/crashes_2024.csv). They have 649,850 rows combined. The cleaned version, data/clean/crashes_clean.csv, has the same 649,850 rows but also a separate `crash_date` column separate from the timestamp. That file is about 138 MB, so it isn't committed. The workflow rebuilds it.
 
 There are two issues in the raw crash data we looked at. The three condition columns use `UNKNOWN` a lot (5 to 10% of rows), and a few thousand rows have speed limits that can't be real, mostly 0. Joseph's sections cover how we handled both those problems.
 
@@ -156,7 +156,7 @@ Results from the [integrated dataset](data/clean/daily_integrated.csv):
 - Total crashes after daily aggregation = 649,850
 - Populated share of all 20 columns = 100%
 
-All three sources are represented from January 1, 2019, to December 31, 2024. No inconsistencies were found in the daily injury counts, ridership totals, or minimum and maximum temperatures. The total number of crashes also matches the original raw count and the documented cleaned count, although the separate cleaned crash file was not independently counted for this assessment.
+All three sources are represented from January 1, 2019, to December 31, 2024. No inconsistencies were found in the daily injury counts, ridership totals, or minimum and maximum temperatures. The total number of crashes also matches both the raw count and the 649,850 rows in the cleaned crash file.
 
 For semantic accuracy, we compared officer-reported weather conditions with NOAA weather observations. The average daily share of known weather reports indicating rain or snow is 2.38% on dry days and 37.81% on wet days. The correlation between NOAA precipitation and the share of reports indicating rain or snow is 0.549. This shows that reports are more likely to indicate precipitation when NOAA records it, but does not confirm the accuracy of every individual report.
 
@@ -213,7 +213,7 @@ The script also converts bus, rail, and total ride counts to integers that allow
 
 ### Results of cleaning
 
-The integrated dataset contains all 2,192 study dates and 649,850 crashes, with no repeated dates or violations of the measured consistency rules. This indicates that cleaning and integration preserved the expected daily coverage. The counts of individual cleaning operations above are based on the pre-integration findings and the script rules; the exact number of changes made by each operation should be confirmed against the cleaning logs. The remaining missing crash information is still a limitation of the analysis.
+The integrated dataset contains all 2,192 study dates and 649,850 crashes, with no repeated dates or violations of the measured consistency rules. This indicates that cleaning and integration preserved the expected daily coverage. The cleaning scripts' printed output, saved in [cleaning_notes.md](docs/cleaning_notes.md), confirms these counts: 40,886, 64,001, and 33,589 UNKNOWN labels changed to missing, 2,385 speed limits changed to missing, and no rows removed. The remaining missing crash information is still a limitation of the analysis.
 
 ## Findings 
 
