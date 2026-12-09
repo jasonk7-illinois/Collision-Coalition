@@ -50,7 +50,7 @@ The relationship between Traffic Crashes and Daily Crashes is many-to-one (N:1) 
 
 Once the crash data is aggregated, the Daily Crashes, NOAA Weather, and CTA Ridership entities each have one record per day. Each of these has a one-to-one (1:1) relationship with the Daily Integrated Data entity for the dates in our dataset. This allows us to combine the information from all three sources without repeating the weather or ridership data for each crash.
 
-The [ER Diagram](docs/er_diagra.pdf) uses rectangles to represent entities, diamonds to represent relationships, and ovals to represent attributes. Any identifying attributes are underlined, and derived attributes use dashed ovals. The derived attributes include the crash date from the timestamp, the daily crash summaries, and indicators identifying whether information was available from each source.
+The [ER Diagram](docs/er_diagram.pdf) uses rectangles to represent entities, diamonds to represent relationships, and ovals to represent attributes. Any identifying attributes are underlined, and derived attributes use dashed ovals. The derived attributes include the crash date from the timestamp, the daily crash summaries, and indicators identifying whether information was available from each source.
 
 ### Data Integration
 The three datasets were integrated using [integrate.sql](scripts/integrate.sql) and [integrate.py](scripts/integrate.py). Although each dataset contains information about the date, the original crash dataset has a different level of granularity from the weather and ridership datasets. If we joined the datasets directly, the daily weather and ridership values would be repeated for each individual crash on the same date.
