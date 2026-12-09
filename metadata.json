@@ -14,7 +14,7 @@
   "dateCreated": "2026-12-09",
   "temporalCoverage": "2019-01-01/2024-12-31",
   "spatialCoverage": {"@type": "Place", "name": "Chicago, Illinois, United States"},
-  "license": "https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
   "isBasedOn": [
     {
       "@type": "Dataset",
